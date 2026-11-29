@@ -90,7 +90,28 @@ All values pass through a sign-preserving log so heavy tails do not dominate.
 UAV-SEAD is ~30 GB in total; the download script takes every annotated
 anomalous flight and a random sample of normal flights.
 
-## Setup
+## Quick start (pretrained weights, no datasets needed)
+
+The trained weights used for inference are in the repo (`models/detector/best.pt`,
+`models/classifier/best.pt`, `models/anomaly/`), so a fresh clone can run the
+pipeline and the demo without downloading or training anything:
+
+```bash
+git clone <repo-url> && cd AboutDrone
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128   # NVIDIA GPU
+# or, CPU only:  pip install torch torchvision
+pip install -r requirements.txt
+
+streamlit run app/streamlit_app.py
+python -m src.pipeline --source my_video.mp4 --out outputs/my_video
+```
+
+The demo's synthetic-track tab needs `data/processed/trajectories/synthetic_test_tracks.pkl`;
+create it with `python -m src.trajectory.synth` (no download needed).
+
+## Setup (full training)
 
 ```bash
 py -3.12 -m venv .venv

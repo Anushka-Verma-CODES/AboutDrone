@@ -1,10 +1,18 @@
 .venv/
 __pycache__/
-data/
+/data/
 models/runs/
 outputs/
 *.pt
 *.joblib
 *.pkl
+~$*
+
+# trained weights needed for inference (pipeline + Streamlit app)
+!models/detector/best.pt
+!models/classifier/best.pt
+!models/anomaly/*.pt
+!models/anomaly/*.joblib
+!models/anomaly/*.pkl
 
 Project_Report.docx
