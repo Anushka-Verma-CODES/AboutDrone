@@ -170,9 +170,11 @@ def render(source, tracks_df, windows, scorer, fps, out_path, trail=60, labels=N
 
 
 def run(source, out_dir, weights=DEFAULT_WEIGHTS, conf=0.1, imgsz=1280, model=None,
-        max_frames=None, render_video=True, device=0, threshold_source="video",
+        max_frames=None, render_video=True, device=None, threshold_source="video",
         camera_comp=True, tracker=DEFAULT_TRACKER, link=True, min_track_conf=MIN_TRACK_CONF,
         classify=True):
+    if device is None:
+        device = 0 if torch.cuda.is_available() else "cpu"
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     fps = video_fps(source)

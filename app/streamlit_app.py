@@ -84,11 +84,18 @@ with tab_run:
         c1, c2, c3, c4 = st.columns(4)
         model_name = c1.selectbox("Anomaly model", list(cal["thresholds"]),
                                   index=list(cal["thresholds"]).index(cal["selected"]))
+        import torch
+        gpu = torch.cuda.is_available()
         conf = c2.slider("Detection confidence", 0.05, 0.8, 0.15, 0.05)
-        imgsz = c3.selectbox("Inference size", [640, 960, 1280], index=2)
-        max_frames = c4.number_input("Max frames (0 = all)", 0, 100000, 0, 100)
+        imgsz = c3.selectbox("Inference size", [640, 960, 1280], index=2 if gpu else 0)
+        max_frames = c4.number_input("Max frames (0 = all)", 0, 100000, 0 if gpu else 300, 100)
+        if not gpu:
+            st.caption("Running on CPU: smaller inference size and a 300-frame limit keep runs "
+                       "to a few minutes. Raise them for longer or more distant footage.")
 
-        src_mode = st.radio("Source", ["Upload video", "DUT sample video"], horizontal=True)
+        frames_root = list((ROOT / "data" / "raw" / "dut_anti_uav" / "tracking").rglob("video01"))
+        src_mode = (st.radio("Source", ["Upload video", "DUT sample video"], horizontal=True)
+                    if frames_root else "Upload video")
         source = None
         if src_mode == "Upload video":
             up = st.file_uploader("Video file", type=["mp4", "avi", "mov", "mkv"])
@@ -97,13 +104,9 @@ with tab_run:
                 tmp.write_bytes(up.read())
                 source = tmp
         else:
-            frames_root = list((ROOT / "data" / "raw" / "dut_anti_uav" / "tracking").rglob("video01"))
-            if frames_root:
-                root = frames_root[0].parent
-                vids = sorted(p.name for p in root.iterdir() if p.is_dir() and p.name.startswith("video"))
-                source = root / st.selectbox("Sequence", vids)
-            else:
-                st.info("DUT tracking videos not downloaded.")
+            root = frames_root[0].parent
+            vids = sorted(p.name for p in root.iterdir() if p.is_dir() and p.name.startswith("video"))
+            source = root / st.selectbox("Sequence", vids)
 
         if source is not None and st.button("Run pipeline", type="primary"):
             from src.pipeline import run
