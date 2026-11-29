@@ -1,5 +1,8 @@
 # Running the Drone Anomaly Project locally
 
+Just want to try it? Use the live demo, no install needed:
+<https://aboutdrone.streamlit.app>
+
 Trained models are already in the repo, so you can run everything below
 without training. Datasets are only needed for the DUT sample videos (step 5)
 or for retraining.

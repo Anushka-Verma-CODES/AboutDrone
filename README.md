@@ -1,5 +1,8 @@
 # Drone Detection, Tracking and Trajectory Anomaly Detection
 
+**Live demo:** <https://aboutdrone.streamlit.app> (CPU only, so keep uploads short; the app
+may take a minute to wake up).
+
 Video in, flagged drone trajectories out:
 
 ```
