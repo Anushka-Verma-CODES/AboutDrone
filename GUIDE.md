@@ -8,8 +8,6 @@ or for retraining.
 
 - **Python 3.12**: <https://www.python.org/downloads/>
 - **Git**
-- **ffmpeg** (recommended): without it the annotated video may not play in the
-  browser. On Windows: `winget install ffmpeg`
 - An NVIDIA GPU is optional. Everything runs on CPU, just slower.
 
 ## 2. Get the code
@@ -92,6 +90,6 @@ See **Running everything** in the [README](README.md).
 | `py` not found | Install Python 3.12 and tick "Add to PATH", or use `python` |
 | Scripts blocked when activating venv | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | `No module named src` | Run commands from the project root (the `AboutDrone` folder) |
-| Video does not play in the app | Install ffmpeg and restart the app |
+| Video does not play in the app | `pip install -r requirements.txt` again (installs `imageio-ffmpeg`), restart the app |
 | "DUT tracking videos not downloaded" | Do step 5, or use **Upload video** |
 | Very slow | You are on CPU; use shorter videos |

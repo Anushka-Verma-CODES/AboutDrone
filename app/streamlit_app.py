@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.config import MODELS, OUTPUTS, REPORTS, TRAJ_DATA  # noqa: E402
 
-st.set_page_config(page_title="Drone Trajectory Anomaly Detection", page_icon="🛸", layout="wide")
+st.set_page_config(page_title="Drone Trajectory Anomaly Detection", layout="wide")
 st.markdown("""
 <style>
 .block-container {padding-top: 2rem; max-width: 1300px;}
@@ -29,21 +29,29 @@ st.markdown("""
 div[data-testid="stMetric"] {background: rgba(128,128,128,.10); border-radius: 12px; padding: .8rem 1rem;}
 button[data-baseweb="tab"] {font-weight: 600;}
 </style>
-<div class="hero"><h1>🛸 Drone Detection, Tracking &amp; Anomaly Detection</h1>
+<div class="hero"><h1>Drone Detection, Tracking &amp; Anomaly Detection</h1>
 <p>Detect drones in video, follow them across frames, and flag unusual flight behaviour.</p></div>
 """, unsafe_allow_html=True)
 
-tab_run, tab_synth, tab_results = st.tabs(["🎥 Analyse a video", "📈 Synthetic trajectories", "📊 Model results"])
+tab_run, tab_synth, tab_results = st.tabs(["Analyse a video", "Synthetic trajectories", "Model results"])
 
 
 def ffmpeg_h264(src: Path) -> Path:
-    """OpenCV writes mp4v which browsers will not play; re-encode if ffmpeg exists."""
+    """OpenCV writes mp4v which browsers will not play; re-encode to H.264.
+    Uses ffmpeg from PATH, else the binary bundled with imageio-ffmpeg."""
     import shutil
     import subprocess
-    if shutil.which("ffmpeg") is None:
-        return src
+    exe = shutil.which("ffmpeg")
+    if exe is None:
+        try:
+            import imageio_ffmpeg
+            exe = imageio_ffmpeg.get_ffmpeg_exe()
+        except Exception:
+            return src
     dst = src.with_name(src.stem + "_h264.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vcodec", "libx264",
+    if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
+        return dst
+    subprocess.run([exe, "-y", "-loglevel", "error", "-i", str(src), "-vcodec", "libx264",
                     "-pix_fmt", "yuv420p", str(dst)], check=False)
     return dst if dst.exists() else src
 
