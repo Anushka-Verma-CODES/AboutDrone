@@ -92,6 +92,8 @@ anomalous flight and a random sample of normal flights.
 
 ## Quick start (pretrained weights, no datasets needed)
 
+Step-by-step guide with troubleshooting: [GUIDE.md](GUIDE.md).
+
 The trained weights used for inference are in the repo (`models/detector/best.pt`,
 `models/classifier/best.pt`, `models/anomaly/`), so a fresh clone can run the
 pipeline and the demo without downloading or training anything:
